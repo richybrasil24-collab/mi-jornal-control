@@ -32,6 +32,7 @@ android {
                 )
             }
             storeFile = signingKeystore
+            storeType = "PKCS12"
             storePassword = signingStorePassword
             keyAlias = signingKeyAlias
             keyPassword = signingKeyPassword
