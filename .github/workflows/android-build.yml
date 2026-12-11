@@ -1,5 +1,8 @@
 name: Android APK
 
+permissions:
+  contents: write
+
 on:
   push:
     branches: [ main ]
@@ -61,3 +64,11 @@ jobs:
           name: mi-jornal-control-release-firmado
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+      - name: Publish APK for in-app update checker
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.11-build-${{ github.run_number }}
+          name: Mi Jornal Control 1.11 (build ${{ github.run_number }})
+          files: app/build/outputs/apk/release/app-release.apk
+          generate_release_notes: true
