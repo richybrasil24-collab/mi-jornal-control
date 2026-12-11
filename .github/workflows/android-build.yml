@@ -15,6 +15,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Validate app JavaScript
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
+          const match = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
+          if (!match) throw new Error('No se encontró el JavaScript de la aplicación');
+          fs.writeFileSync('/tmp/mi-jornal-control.js', match[1]);
+          NODE
+          node --check /tmp/mi-jornal-control.js
+
       - name: Java 17
         uses: actions/setup-java@v5
         with:
@@ -68,7 +79,7 @@ jobs:
       - name: Publish APK for in-app update checker
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.11-build-${{ github.run_number }}
-          name: Mi Jornal Control 1.11 (build ${{ github.run_number }})
+          tag_name: v1.12-build-${{ github.run_number }}
+          name: Mi Jornal Control 1.12 (build ${{ github.run_number }})
           files: app/build/outputs/apk/release/app-release.apk
           generate_release_notes: true
