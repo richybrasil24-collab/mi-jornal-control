@@ -20,9 +20,10 @@ jobs:
           node <<'NODE'
           const fs = require('fs');
           const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
-          const match = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
-          if (!match) throw new Error('No se encontró el JavaScript de la aplicación');
-          fs.writeFileSync('/tmp/mi-jornal-control.js', match[1]);
+          const start = html.indexOf('<script>');
+          const end = html.lastIndexOf('</script>');
+          if (start < 0 || end < start) throw new Error('No se encontró el JavaScript de la aplicación');
+          fs.writeFileSync('/tmp/mi-jornal-control.js', html.slice(start + 8, end));
           NODE
           node --check /tmp/mi-jornal-control.js
 
