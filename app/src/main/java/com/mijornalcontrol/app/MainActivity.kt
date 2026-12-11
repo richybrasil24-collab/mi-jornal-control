@@ -18,6 +18,22 @@ class MainActivity : Activity() {
 
     inner class AndroidBridge {
         @JavascriptInterface
+        fun openExternal(url: String) {
+            runOnUiThread {
+                try {
+                    val uri = Uri.parse(url)
+                    if (uri.scheme == "https" && (uri.host == "github.com" || uri.host == "objects.githubusercontent.com")) {
+                        startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    } else {
+                        android.widget.Toast.makeText(this@MainActivity, "Enlace de actualización no válido", android.widget.Toast.LENGTH_LONG).show()
+                    }
+                } catch (_: Exception) {
+                    android.widget.Toast.makeText(this@MainActivity, "No se pudo abrir la descarga", android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun saveBackup(filename: String, content: String) {
             runOnUiThread {
                 pendingBackup = content
