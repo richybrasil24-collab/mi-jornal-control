@@ -6,12 +6,30 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.ValueCallback
+import android.webkit.JavascriptInterface
 import android.content.Intent
 import android.net.Uri
+import java.io.OutputStream
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingBackup: String? = null
+
+    inner class AndroidBridge {
+        @JavascriptInterface
+        fun saveBackup(filename: String, content: String) {
+            runOnUiThread {
+                pendingBackup = content
+                val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "application/json"
+                    putExtra(Intent.EXTRA_TITLE, filename)
+                }
+                startActivityForResult(intent, 1002)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -19,26 +37,18 @@ class MainActivity : Activity() {
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
         webView.settings.allowFileAccess = true
+        webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
         webView.webViewClient = WebViewClient()
         webView.webChromeClient = object : WebChromeClient() {
-            override fun onShowFileChooser(
-                view: WebView?,
-                callback: ValueCallback<Array<Uri>>?,
-                params: FileChooserParams?
-            ): Boolean {
+            override fun onShowFileChooser(view: WebView?, callback: ValueCallback<Array<Uri>>?, params: FileChooserParams?): Boolean {
                 fileCallback?.onReceiveValue(null)
                 fileCallback = callback
                 val intent = params?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
                     type = "application/json"
                     addCategory(Intent.CATEGORY_OPENABLE)
                 }
-                return try {
-                    startActivityForResult(intent, 1001)
-                    true
-                } catch (_: Exception) {
-                    fileCallback = null
-                    false
-                }
+                return try { startActivityForResult(intent, 1001); true }
+                catch (_: Exception) { fileCallback = null; false }
             }
         }
         setContentView(webView)
@@ -52,6 +62,18 @@ class MainActivity : Activity() {
             val result = if (resultCode == RESULT_OK) data?.data?.let { arrayOf(it) } else null
             fileCallback?.onReceiveValue(result)
             fileCallback = null
+        } else if (requestCode == 1002) {
+            val uri = if (resultCode == RESULT_OK) data?.data else null
+            val content = pendingBackup
+            pendingBackup = null
+            if (uri != null && content != null) {
+                try {
+                    contentResolver.openOutputStream(uri)?.use { stream -> stream.write(content.toByteArray(Charsets.UTF_8)) }
+                    android.widget.Toast.makeText(this, "Respaldo guardado correctamente", android.widget.Toast.LENGTH_LONG).show()
+                } catch (e: Exception) {
+                    android.widget.Toast.makeText(this, "No se pudo guardar el respaldo", android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
         }
     }
 
