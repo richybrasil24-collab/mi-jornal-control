@@ -80,7 +80,7 @@ jobs:
       - name: Publish APK for in-app update checker
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.12-build-${{ github.run_number }}
-          name: Mi Jornal Control 1.12 (build ${{ github.run_number }})
+          tag_name: v1.13-build-${{ github.run_number }}
+          name: Mi Jornal Control 1.13 (build ${{ github.run_number }})
           files: app/build/outputs/apk/release/app-release.apk
           generate_release_notes: true
