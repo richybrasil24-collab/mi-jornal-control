@@ -213,6 +213,114 @@ body[data-theme="glass3d"] .notice{background:rgba(108,183,239,.13);color:#d8edf
 .mjc-google-card button:disabled{opacity:.6;cursor:not-allowed}
 @media(max-width:520px){.mjc-profile-layout{grid-template-columns:1fr}.mjc-avatar-wrap{flex-direction:row;justify-content:flex-start}.mjc-google-card{align-items:flex-start;flex-direction:column}}
 
+
+/* === Windows 11 Dark Acrylic / Glass 3D: corrección de cascada y contraste === */
+body[data-theme="glass3d"]{
+ color-scheme:dark!important;
+ background:
+  radial-gradient(ellipse at 14% 12%,rgba(47,126,190,.42) 0,transparent 34%),
+  radial-gradient(ellipse at 88% 78%,rgba(15,139,151,.28) 0,transparent 31%),
+  radial-gradient(ellipse at 52% 108%,rgba(80,67,160,.22) 0,transparent 42%),
+  linear-gradient(135deg,#071321 0%,#0b1d32 48%,#102b45 100%) fixed!important;
+ color:#f2f7ff!important;
+}
+body[data-theme="glass3d"] .top,
+body[data-theme="glass3d"] .side,
+body[data-theme="glass3d"] .mobile{
+ background:linear-gradient(135deg,rgba(22,48,75,.82),rgba(7,20,36,.78))!important;
+ border-color:rgba(220,239,255,.20)!important;
+ backdrop-filter:blur(28px) saturate(175%)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(175%)!important;
+ box-shadow:0 12px 34px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+body[data-theme="glass3d"] .card,
+body[data-theme="glass3d"] .panel,
+body[data-theme="glass3d"] .sum,
+body[data-theme="glass3d"] .theme-option,
+body[data-theme="glass3d"] .modal,
+body[data-theme="glass3d"] .quick button,
+body[data-theme="glass3d"] .empty{
+ background:linear-gradient(145deg,rgba(190,222,248,.19),rgba(93,142,184,.075))!important;
+ color:#f2f7ff!important;
+ border:1px solid rgba(222,240,255,.24)!important;
+ border-radius:9px!important;
+ backdrop-filter:blur(26px) saturate(175%)!important;
+ -webkit-backdrop-filter:blur(26px) saturate(175%)!important;
+ box-shadow:0 18px 42px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.045)!important;
+}
+body[data-theme="glass3d"] .metric strong,
+body[data-theme="glass3d"] .head h1,
+body[data-theme="glass3d"] .panel h3,
+body[data-theme="glass3d"] .sum b,
+body[data-theme="glass3d"] .brand,
+body[data-theme="glass3d"] .mhead h3,
+body[data-theme="glass3d"] .theme-option b,
+body[data-theme="glass3d"] td,
+body[data-theme="glass3d"] label{color:#f3f8ff!important}
+body[data-theme="glass3d"] .muted,
+body[data-theme="glass3d"] .metric small,
+body[data-theme="glass3d"] .sum small,
+body[data-theme="glass3d"] .theme-option small,
+body[data-theme="glass3d"] th{color:#bfd2e6!important}
+body[data-theme="glass3d"] .btn,
+body[data-theme="glass3d"] .quick button{
+ background:linear-gradient(145deg,rgba(102,190,255,.38),rgba(31,111,171,.28))!important;
+ color:#f7fbff!important;
+ border:1px solid rgba(195,231,255,.34)!important;
+ border-radius:7px!important;
+ box-shadow:0 7px 16px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -3px 0 rgba(0,0,0,.13)!important;
+ text-shadow:0 1px 2px rgba(0,0,0,.25);
+}
+body[data-theme="glass3d"] .btn.alt{
+ background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.055))!important;
+ color:#d9edff!important;
+}
+body[data-theme="glass3d"] .btn:active,
+body[data-theme="glass3d"] .quick button:active{
+ transform:translateY(2px)!important;
+ box-shadow:0 3px 8px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.18)!important;
+}
+body[data-theme="glass3d"] .field input,
+body[data-theme="glass3d"] .field select,
+body[data-theme="glass3d"] .field textarea,
+body[data-theme="glass3d"] .toolbar input{
+ background:rgba(3,15,28,.48)!important;
+ color:#f3f8ff!important;
+ border:1px solid rgba(205,230,250,.25)!important;
+ border-radius:7px!important;
+ box-shadow:inset 0 2px 8px rgba(0,0,0,.20),0 1px 0 rgba(255,255,255,.06)!important;
+}
+body[data-theme="glass3d"] input::placeholder,
+body[data-theme="glass3d"] textarea::placeholder{color:#9eb6cc!important}
+body[data-theme="glass3d"] .calendar-head,
+body[data-theme="glass3d"] .pill,
+body[data-theme="glass3d"] .notice{
+ background:rgba(105,169,215,.17)!important;
+ color:#e5f3ff!important;
+ border:1px solid rgba(208,232,250,.18)!important;
+}
+body[data-theme="glass3d"] .progress{background:rgba(255,255,255,.12)!important}
+body[data-theme="glass3d"] .progress span{background:linear-gradient(90deg,#42d6b0,#69bdff)!important}
+body[data-theme="glass3d"] .mobile{background:rgba(8,24,42,.86)!important}
+body[data-theme="glass3d"] .mobile button{color:#a9bfd4!important}
+body[data-theme="glass3d"] .mobile button.active{color:#72dbbd!important}
+body[data-theme="glass3d"] .close{
+ background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.18)!important;
+}
+body[data-theme="glass3d"] .modalbg{background:rgba(1,8,17,.72)!important;backdrop-filter:blur(8px)}
+body[data-theme="glass3d"] .tablewrap{border-radius:8px}
+body[data-theme="glass3d"] th,body[data-theme="glass3d"] td{border-bottom-color:rgba(220,239,255,.13)!important}
+body[data-theme="glass3d"] .side .nav button{color:#d8e9f8!important}
+body[data-theme="glass3d"] .side .nav button.active,
+body[data-theme="glass3d"] .side .nav button:hover{background:rgba(255,255,255,.13)!important;color:#fff!important}
+body[data-theme="glass3d"] .update-icon{background:rgba(255,255,255,.13)!important;color:#76e1bf!important;border:1px solid rgba(255,255,255,.2)!important}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+ body[data-theme="glass3d"] .card,body[data-theme="glass3d"] .panel,body[data-theme="glass3d"] .sum,
+ body[data-theme="glass3d"] .theme-option,body[data-theme="glass3d"] .modal{
+  background:rgba(24,53,81,.96)!important;
+ }
+}
+
 </style></head><body><div id="mjcSplash" class="splash"><svg class="mjc-logo" viewBox="0 0 120 120" role="img" aria-label="Logo Mi Jornal Control"><defs><linearGradient id="mjcBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2c91e5"/><stop offset="1" stop-color="#10345f"/></linearGradient></defs><rect x="8" y="8" width="104" height="104" rx="27" fill="url(#mjcBlue)"/><rect x="28" y="29" width="64" height="59" rx="9" fill="#fff"/><path d="M28 44h64" stroke="#d8e8f7" stroke-width="5"/><path d="M43 22v15M77 22v15" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M40 56h12M59 56h12M40 69h10" stroke="#9bbbd8" stroke-width="5" stroke-linecap="round"/><circle cx="78" cy="79" r="23" fill="#18a66a" stroke="#fff" stroke-width="5"/><path d="m67 79 8 8 15-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Mi Jornal Control</h1><p>TU TRABAJO, BIEN CONTROLADO</p><div class="loader"></div></div><div id="welcome" style="display:none;min-height:100vh;background:linear-gradient(145deg,#102b50,#1769aa);padding:24px 18px;align-items:center;justify-content:center"><div class="welcome-card" style="background:white;border-radius:22px;padding:25px;width:min(430px,100%);box-shadow:0 15px 45px #00152d55;text-align:center"><svg class="mjc-logo" viewBox="0 0 120 120" role="img" aria-label="Logo Mi Jornal Control"><defs><linearGradient id="mjcBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2c91e5"/><stop offset="1" stop-color="#10345f"/></linearGradient></defs><rect x="8" y="8" width="104" height="104" rx="27" fill="url(#mjcBlue)"/><rect x="28" y="29" width="64" height="59" rx="9" fill="#fff"/><path d="M28 44h64" stroke="#d8e8f7" stroke-width="5"/><path d="M43 22v15M77 22v15" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M40 56h12M59 56h12M40 69h10" stroke="#9bbbd8" stroke-width="5" stroke-linecap="round"/><circle cx="78" cy="79" r="23" fill="#18a66a" stroke="#fff" stroke-width="5"/><path d="m67 79 8 8 15-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="welcome-tag">BIENVENIDO</span><h1 style="color:#102b50;margin:8px 0">Mi Jornal Control</h1><p style="color:#718096;margin:0 0 22px">Crea tu perfil para comenzar</p><form id="profileForm" style="text-align:left"><div class="field"><label>Tu nombre</label><input id="profileName" required maxlength="60" autocomplete="name" placeholder="Escribe tu nombre"></div><div class="field"><label>Correo electrónico (opcional)</label><input id="profileEmail" type="email" maxlength="100" autocomplete="email" placeholder="tu@correo.com"></div><button class="btn" style="width:100%;margin-top:8px">Crear mi perfil y continuar</button></form><p style="font-size:11px;color:#718096;margin:16px 0 0">Tu perfil se guarda únicamente en este teléfono. No crea una cuenta en la nube.</p></div></div><div class="app">
 <aside class="side"><div class="brand mjc-brand"><svg class="mjc-logo" viewBox="0 0 120 120" role="img" aria-label="Logo Mi Jornal Control"><defs><linearGradient id="mjcBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2c91e5"/><stop offset="1" stop-color="#10345f"/></linearGradient></defs><rect x="8" y="8" width="104" height="104" rx="27" fill="url(#mjcBlue)"/><rect x="28" y="29" width="64" height="59" rx="9" fill="#fff"/><path d="M28 44h64" stroke="#d8e8f7" stroke-width="5"/><path d="M43 22v15M77 22v15" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M40 56h12M59 56h12M40 69h10" stroke="#9bbbd8" stroke-width="5" stroke-linecap="round"/><circle cx="78" cy="79" r="23" fill="#18a66a" stroke="#fff" stroke-width="5"/><path d="m67 79 8 8 15-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>MI JORNAL<small>CONTROL</small></span></div><nav class="nav" id="nav"></nav><div class="notice" style="background:#ffffff18;color:#e5efff;border-color:#ffffff22;margin-top:24px">Tus jornadas, horas y pagos en un solo lugar.</div></aside>
 <main class="main"><header class="top"><b id="title">Panel de control</b><div class="top-actions"><button class="update-icon" type="button" onclick="checkForUpdates()" aria-label="Buscar actualizaciones" title="Buscar actualizaciones">↻</button><div class="mjc-brand"><svg class="mjc-logo" viewBox="0 0 120 120" role="img" aria-label="Logo Mi Jornal Control"><defs><linearGradient id="mjcBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2c91e5"/><stop offset="1" stop-color="#10345f"/></linearGradient></defs><rect x="8" y="8" width="104" height="104" rx="27" fill="url(#mjcBlue)"/><rect x="28" y="29" width="64" height="59" rx="9" fill="#fff"/><path d="M28 44h64" stroke="#d8e8f7" stroke-width="5"/><path d="M43 22v15M77 22v15" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M40 56h12M59 56h12M40 69h10" stroke="#9bbbd8" stroke-width="5" stroke-linecap="round"/><circle cx="78" cy="79" r="23" fill="#18a66a" stroke="#fff" stroke-width="5"/><path d="m67 79 8 8 15-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>MI JORNAL<small>CONTROL</small></span></div></div></header><div class="wrap">
@@ -289,6 +397,7 @@ function renderThemeGallery(){
 function purchaseTheme(t){if(!themePresets[t]||FREE_THEMES.includes(t))return;alert('Esta plantilla es Premium. El pago y desbloqueo automático se habilitarán cuando integremos Google Play Billing. Todavía no se realizará ningún cobro.');}
 const VISUAL_KEY='mjcVisualSettings';let visualSettings={theme:'glass3d'};
 try{visualSettings=Object.assign(visualSettings,JSON.parse(localStorage.getItem(VISUAL_KEY)||'{}'))}catch(e){}
+if(!visualSettings.glass3dWindowsRefresh){visualSettings.theme='glass3d';visualSettings.glass3dWindowsRefresh=true;try{localStorage.setItem(VISUAL_KEY,JSON.stringify(visualSettings))}catch(e){}}
 if(db.settings.theme&&!localStorage.getItem(VISUAL_KEY)){visualSettings.theme=db.settings.theme;try{delete db.settings.theme;localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(VISUAL_KEY,JSON.stringify(visualSettings))}catch(e){}}
 
 function applyThemeVisual(t){const p=themePresets[t]||themePresets.blue,r=document.documentElement;const v={'--navy':p.navy,'--blue':p.blue,'--green':p.green,'--bg':p.bg,'--card':p.card,'--ink':p.ink,'--muted':p.muted,'--line':p.line,'--pale':p.pale,'--shadow':p.shadow||'0 5px 18px #142c4610','--mjc-radius':p.radius||'16px','--mjc-panel-radius':p.panel||'18px','--mjc-control-radius':p.control||'11px','--mjc-space':p.space||'18px','--mjc-font':p.font||'14px','--mjc-text':p.ink,'--mjc-muted':p.muted,'--mjc-surface':p.card,'--mjc-input':p.input||p.card};Object.entries(v).forEach(([k,x])=>r.style.setProperty(k,x));document.body.style.background=p.bg;document.body.dataset.layout=p.layout||'standard';document.body.dataset.theme=t;document.querySelectorAll('.side').forEach(x=>x.style.background=p.side);document.querySelectorAll('.btn:not(.alt):not(.red)').forEach(x=>{x.style.background=p.green;x.style.color=(t==='midnight'||t==='carbon'||t==='royal')?'#101827':'#ffffff'});document.querySelectorAll('.mobile button.active').forEach(x=>x.style.color=p.green);const st=$('themeStatus');if(st)st.textContent='Vista previa: '+themeNames[t]+'. Aplicar diseño guarda solo la apariencia.'}
