@@ -9,14 +9,37 @@ import android.webkit.ValueCallback
 import android.webkit.JavascriptInterface
 import android.content.Intent
 import android.net.Uri
-import java.io.OutputStream
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.ApiException
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
+    private lateinit var auth: FirebaseAuth
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pendingBackup: String? = null
+    private val googleRequestCode = 9001
+    private val webClientId = "92993852030-8kpo0inqjei3cahj95dphgifojt9114a.apps.googleusercontent.com"
 
     inner class AndroidBridge {
+        @JavascriptInterface
+        fun startGoogleSignIn() {
+            runOnUiThread {
+                try {
+                    val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                        .requestIdToken(webClientId)
+                        .requestEmail()
+                        .build()
+                    val client = GoogleSignIn.getClient(this@MainActivity, options)
+                    startActivityForResult(client.signInIntent, googleRequestCode)
+                } catch (_: Exception) {
+                    sendGoogleResult(false, "No se pudo abrir el acceso de Google.")
+                }
+            }
+        }
+
         @JavascriptInterface
         fun openExternal(url: String) {
             runOnUiThread {
@@ -49,6 +72,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        auth = FirebaseAuth.getInstance()
         webView = WebView(this)
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
@@ -71,10 +95,47 @@ class MainActivity : Activity() {
         webView.loadUrl("file:///android_asset/index.html")
     }
 
+    private fun sendGoogleResult(success: Boolean, message: String, name: String = "", email: String = "") {
+        val safeMessage = org.json.JSONObject.quote(message)
+        val safeName = org.json.JSONObject.quote(name)
+        val safeEmail = org.json.JSONObject.quote(email)
+        runOnUiThread {
+            if (::webView.isInitialized) {
+                webView.evaluateJavascript("window.onGoogleAuthResult && window.onGoogleAuthResult($success,$safeMessage,$safeName,$safeEmail);", null)
+            }
+        }
+    }
+
     @Deprecated("Deprecated in Android API")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 1001) {
+        if (requestCode == googleRequestCode) {
+            if (resultCode != RESULT_OK || data == null) {
+                sendGoogleResult(false, "Inicio de sesión cancelado.")
+                return
+            }
+            try {
+                val account = GoogleSignIn.getSignedInAccountFromIntent(data).getResult(ApiException::class.java)
+                val idToken = account.idToken
+                if (idToken.isNullOrBlank()) {
+                    sendGoogleResult(false, "Google no devolvió el token de acceso. Revisa el cliente OAuth web.")
+                    return
+                }
+                val credential = GoogleAuthProvider.getCredential(idToken, null)
+                auth.signInWithCredential(credential).addOnCompleteListener(this) { task ->
+                    if (task.isSuccessful) {
+                        val user = auth.currentUser
+                        sendGoogleResult(true, "Sesión iniciada con Google.", user?.displayName ?: account.displayName ?: "", user?.email ?: account.email ?: "")
+                    } else {
+                        sendGoogleResult(false, task.exception?.localizedMessage ?: "Firebase no pudo validar la cuenta.")
+                    }
+                }
+            } catch (e: ApiException) {
+                sendGoogleResult(false, "Error de Google Sign-In: " + (e.statusCode.toString()))
+            } catch (e: Exception) {
+                sendGoogleResult(false, e.localizedMessage ?: "No se pudo completar el inicio de sesión.")
+            }
+        } else if (requestCode == 1001) {
             val result = if (resultCode == RESULT_OK) data?.data?.let { arrayOf(it) } else null
             fileCallback?.onReceiveValue(result)
             fileCallback = null
@@ -86,7 +147,7 @@ class MainActivity : Activity() {
                 try {
                     contentResolver.openOutputStream(uri)?.use { stream -> stream.write(content.toByteArray(Charsets.UTF_8)) }
                     android.widget.Toast.makeText(this, "Respaldo guardado correctamente", android.widget.Toast.LENGTH_LONG).show()
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     android.widget.Toast.makeText(this, "No se pudo guardar el respaldo", android.widget.Toast.LENGTH_LONG).show()
                 }
             }
