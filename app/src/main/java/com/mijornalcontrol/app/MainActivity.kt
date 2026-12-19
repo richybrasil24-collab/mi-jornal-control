@@ -41,6 +41,31 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun signOutGoogle() {
+            runOnUiThread {
+                try {
+                    val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                        .requestIdToken(webClientId)
+                        .requestEmail()
+                        .build()
+                    val client = GoogleSignIn.getClient(this@MainActivity, options)
+                    auth.signOut()
+                    client.signOut().addOnCompleteListener { task ->
+                        val success = task.isSuccessful
+                        val message = if (success) "Sesión cerrada correctamente." else "No se pudo cerrar completamente la sesión de Google."
+                        val safeMessage = org.json.JSONObject.quote(message)
+                        runOnUiThread {
+                            if (::webView.isInitialized) webView.evaluateJavascript("window.onGoogleSignOutResult && window.onGoogleSignOutResult($success,$safeMessage);", null)
+                        }
+                    }
+                } catch (e: Exception) {
+                    val safeMessage = org.json.JSONObject.quote(e.localizedMessage ?: "No se pudo cerrar la sesión.")
+                    if (::webView.isInitialized) webView.evaluateJavascript("window.onGoogleSignOutResult && window.onGoogleSignOutResult(false,$safeMessage);", null)
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun openExternal(url: String) {
             runOnUiThread {
                 try {
