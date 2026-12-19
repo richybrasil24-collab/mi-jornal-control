@@ -70,11 +70,14 @@ jobs:
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
 
+      - name: Give APK its public download name
+        run: mv app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/Mi-Jornal-Control.apk
+
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
           name: mi-jornal-control-release-firmado
-          path: app/build/outputs/apk/release/app-release.apk
+          path: app/build/outputs/apk/release/Mi-Jornal-Control.apk
           if-no-files-found: error
 
       - name: Publish APK for in-app update checker
@@ -82,5 +85,5 @@ jobs:
         with:
           tag_name: v1.16-build-${{ github.run_number }}
           name: Mi Jornal Control 1.16 (build ${{ github.run_number }})
-          files: app/build/outputs/apk/release/app-release.apk
+          files: app/build/outputs/apk/release/Mi-Jornal-Control.apk
           generate_release_notes: true
