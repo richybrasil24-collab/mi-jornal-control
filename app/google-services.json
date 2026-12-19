@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "92993852030",
+    "project_id": "mi-jornal-control",
+    "storage_bucket": "mi-jornal-control.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:92993852030:android:e9d4b6acca7aca0a59fe2f",
+        "android_client_info": {
+          "package_name": "com.mijornalcontrol.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBYVG5ladEbUB1OzlRTV9eObR2K2UMapKA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
