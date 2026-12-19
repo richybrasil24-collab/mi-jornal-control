@@ -25,6 +25,11 @@ class MainActivity : Activity() {
 
     inner class AndroidBridge {
         @JavascriptInterface
+        fun getAppVersion(): String {
+            return try { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.16" } catch (_: Exception) { "1.16" }
+        }
+
+        @JavascriptInterface
         fun startGoogleSignIn() {
             runOnUiThread {
                 try {
