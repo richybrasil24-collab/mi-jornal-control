@@ -1,0 +1,45 @@
+name: Android PR validation
+
+on:
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate app JavaScript and manifest
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
+          const start = html.indexOf('<script>');
+          const end = html.lastIndexOf('</script>');
+          if (start < 0 || end < start) throw new Error('No se encontró el JavaScript de la aplicación');
+          fs.writeFileSync('/tmp/mi-jornal-control.js', html.slice(start + 8, end));
+          const manifest = fs.readFileSync('app/src/main/AndroidManifest.xml', 'utf8');
+          if (manifest.includes('REQUEST_INSTALL_PACKAGES')) throw new Error('El permiso de instalación de paquetes sigue presente');
+          if (manifest.includes('FileProvider')) throw new Error('El FileProvider de instalación interna sigue presente');
+          if (html.includes('downloadUpdate') || html.includes('installDownloadedUpdate')) throw new Error('Sigue activo el instalador interno de APK');
+          NODE
+          node --check /tmp/mi-jornal-control.js
+
+      - name: Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
