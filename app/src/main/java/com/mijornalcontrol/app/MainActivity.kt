@@ -35,6 +35,7 @@ class MainActivity : Activity() {
     @Volatile private var cancelUpdateDownload = false
     @Volatile private var updateConnection: HttpURLConnection? = null
     private var downloadedApk: File? = null
+    private var awaitingInstallPermission = false
     private fun updateApkFile(): File = File(File(filesDir, "updates"), "Mi-Jornal-Control-update.apk")
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -148,6 +149,15 @@ class MainActivity : Activity() {
         webView.loadUrl("file:///android_asset/index.html")
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (awaitingInstallPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            packageManager.canRequestPackageInstalls()) {
+            awaitingInstallPermission = false
+            mainHandler.post { installDownloadedApk() }
+        }
+    }
+
     private fun beginUpdateDownload(downloadUrl: String) {
         val uri = try { Uri.parse(downloadUrl) } catch (_: Exception) { null }
         if (uri == null || uri.scheme != "https" || uri.host != "github.com" ||
@@ -252,6 +262,7 @@ class MainActivity : Activity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
                 val settings = Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                     Uri.parse("package:$packageName"))
+                awaitingInstallPermission = true
                 startActivity(settings)
                 android.widget.Toast.makeText(this, "Permite instalar aplicaciones desde Mi Jornal Control y vuelve para pulsar Instalar.", android.widget.Toast.LENGTH_LONG).show()
                 return
