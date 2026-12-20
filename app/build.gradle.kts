@@ -17,8 +17,8 @@ android {
         applicationId = "com.mijornalcontrol.app"
         minSdk = 23
         targetSdk = 35
-        versionCode = 27
-        versionName = "1.26"
+        versionCode = 28
+        versionName = "1.27"
     }
 
     signingConfigs {
