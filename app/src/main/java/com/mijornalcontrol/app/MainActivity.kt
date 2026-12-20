@@ -9,20 +9,11 @@ import android.webkit.ValueCallback
 import android.webkit.JavascriptInterface
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
-import android.os.Handler
-import android.os.Looper
-import androidx.core.content.FileProvider
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
-import java.io.File
-import java.io.FileOutputStream
-import java.net.HttpURLConnection
-import java.net.URL
-import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
@@ -31,34 +22,11 @@ class MainActivity : Activity() {
     private var pendingBackup: String? = null
     private val googleRequestCode = 9001
     private val webClientId = "92993852030-8kpo0inqjei3cahj95dphgifojt9114a.apps.googleusercontent.com"
-    private val downloadExecutor = Executors.newSingleThreadExecutor()
-    @Volatile private var cancelUpdateDownload = false
-    @Volatile private var updateConnection: HttpURLConnection? = null
-    private var downloadedApk: File? = null
-    private var awaitingInstallPermission = false
-    private fun updateApkFile(): File = File(File(filesDir, "updates"), "Mi-Jornal-Control-update.apk")
-    private val mainHandler = Handler(Looper.getMainLooper())
 
     inner class AndroidBridge {
         @JavascriptInterface
         fun getAppVersion(): String {
-            return try { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.20" } catch (_: Exception) { "1.20" }
-        }
-
-        @JavascriptInterface
-        fun downloadUpdate(url: String) {
-            runOnUiThread { beginUpdateDownload(url) }
-        }
-
-        @JavascriptInterface
-        fun cancelUpdate() {
-            cancelUpdateDownload = true
-            updateConnection?.disconnect()
-        }
-
-        @JavascriptInterface
-        fun installDownloadedUpdate() {
-            runOnUiThread { installDownloadedApk() }
+            return try { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.26" } catch (_: Exception) { "1.26" }
         }
 
         @JavascriptInterface
@@ -101,9 +69,12 @@ class MainActivity : Activity() {
             runOnUiThread {
                 try {
                     val uri = Uri.parse(url)
-                    if (uri.scheme == "https" && (uri.host == "github.com" || uri.host == "objects.githubusercontent.com")) {
+                    val allowedPath = uri.path.orEmpty().startsWith("/richybrasil24-collab/mi-jornal-control/releases/download/")
+                    if (uri.scheme == "https" && uri.host == "github.com" && allowedPath) {
                         startActivity(Intent(Intent.ACTION_VIEW, uri))
-                    } else android.widget.Toast.makeText(this@MainActivity, "Enlace no válido", android.widget.Toast.LENGTH_LONG).show()
+                    } else {
+                        android.widget.Toast.makeText(this@MainActivity, "Enlace de descarga no válido", android.widget.Toast.LENGTH_LONG).show()
+                    }
                 } catch (_: Exception) {
                     android.widget.Toast.makeText(this@MainActivity, "No se pudo abrir el enlace", android.widget.Toast.LENGTH_LONG).show()
                 }
@@ -147,136 +118,6 @@ class MainActivity : Activity() {
         }
         setContentView(webView)
         webView.loadUrl("file:///android_asset/index.html")
-    }
-
-    override fun onResume() {
-        super.onResume()
-        if (awaitingInstallPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            packageManager.canRequestPackageInstalls()) {
-            awaitingInstallPermission = false
-            mainHandler.post { installDownloadedApk() }
-        }
-    }
-
-    private fun beginUpdateDownload(downloadUrl: String) {
-        val uri = try { Uri.parse(downloadUrl) } catch (_: Exception) { null }
-        if (uri == null || uri.scheme != "https" || uri.host != "github.com" ||
-            !uri.path.orEmpty().startsWith("/richybrasil24-collab/mi-jornal-control/releases/download/")) {
-            sendUpdateError("El enlace de actualización no es válido.")
-            return
-        }
-        cancelUpdateDownload = false
-        downloadedApk?.delete()
-        downloadedApk = null
-        downloadExecutor.execute {
-            var connection: HttpURLConnection? = null
-            try {
-                val target = URL(downloadUrl)
-                connection = (target.openConnection() as HttpURLConnection).apply {
-                    instanceFollowRedirects = true
-                    connectTimeout = 20000
-                    readTimeout = 30000
-                    requestMethod = "GET"
-                    setRequestProperty("User-Agent", "MiJornalControl-Android")
-                }
-                updateConnection = connection
-                connection.connect()
-                val finalHost = URL(connection.url.toString()).host
-                if (finalHost != "release-assets.githubusercontent.com" &&
-                    finalHost != "objects.githubusercontent.com" && finalHost != "github.com") {
-                    throw IllegalStateException("El servidor de descarga no es válido.")
-                }
-                if (connection.responseCode !in 200..299) throw IllegalStateException("El servidor no pudo entregar la actualización.")
-                val total = connection.contentLengthLong
-                val output = updateApkFile().apply { parentFile?.mkdirs() }
-                connection.inputStream.use { input ->
-                    FileOutputStream(output).use { out ->
-                        val buffer = ByteArray(64 * 1024)
-                        var downloaded = 0L
-                        var lastPercent = -1
-                        while (true) {
-                            if (cancelUpdateDownload) throw InterruptedException("Descarga cancelada.")
-                            val count = input.read(buffer)
-                            if (count < 0) break
-                            out.write(buffer, 0, count)
-                            downloaded += count
-                            if (total > 0) {
-                                val percent = ((downloaded * 100) / total).toInt().coerceIn(0, 100)
-                                if (percent != lastPercent) {
-                                    lastPercent = percent
-                                    sendUpdateProgress(percent, downloaded, total)
-                                }
-                            } else if (downloaded % (512 * 1024) < buffer.size) {
-                                sendUpdateProgress(-1, downloaded, -1)
-                            }
-                        }
-                        out.fd.sync()
-                    }
-                }
-                if (cancelUpdateDownload) throw InterruptedException("Descarga cancelada.")
-                if (!output.isFile || output.length() < 100_000L) throw IllegalStateException("El archivo descargado está incompleto.")
-                downloadedApk = output
-                mainHandler.post {
-                    if (::webView.isInitialized) webView.evaluateJavascript("window.onUpdateDownloadComplete && window.onUpdateDownloadComplete();", null)
-                }
-            } catch (e: InterruptedException) {
-                mainHandler.post { if (::webView.isInitialized) webView.evaluateJavascript("window.onUpdateDownloadCancelled && window.onUpdateDownloadCancelled();", null) }
-            } catch (e: Exception) {
-                val message = org.json.JSONObject.quote(e.localizedMessage ?: "No se pudo descargar la actualización.")
-                mainHandler.post { if (::webView.isInitialized) webView.evaluateJavascript("window.onUpdateDownloadError && window.onUpdateDownloadError($message);", null) }
-            } finally {
-                connection?.disconnect()
-                if (updateConnection === connection) updateConnection = null
-            }
-        }
-    }
-
-    private fun sendUpdateProgress(percent: Int, downloaded: Long, total: Long) {
-        mainHandler.post {
-            if (::webView.isInitialized) webView.evaluateJavascript(
-                "window.onUpdateDownloadProgress && window.onUpdateDownloadProgress($percent,$downloaded,$total);", null
-            )
-        }
-    }
-
-    private fun sendUpdateError(message: String) {
-        val safe = org.json.JSONObject.quote(message)
-        if (::webView.isInitialized) webView.evaluateJavascript("window.onUpdateDownloadError && window.onUpdateDownloadError($safe);", null)
-    }
-
-    private fun installDownloadedApk() {
-        // Recupera el APK guardado aunque Android haya recreado la Activity.
-        val apk = downloadedApk?.takeIf { it.isFile && it.length() > 100_000L }
-            ?: updateApkFile().takeIf { it.isFile && it.length() > 100_000L }
-        if (apk == null) {
-            sendUpdateError("No se encontró el APK descargado. Vuelve a descargar la actualización.")
-            return
-        }
-        downloadedApk = apk
-        try {
-            val archiveInfo = packageManager.getPackageArchiveInfo(apk.absolutePath, 0)
-            if (archiveInfo?.packageName != packageName) {
-                sendUpdateError("El archivo descargado no es una actualización válida de Mi Jornal Control. Vuelve a descargarlo.")
-                return
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
-                val settings = Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                    Uri.parse("package:$packageName"))
-                awaitingInstallPermission = true
-                startActivity(settings)
-                android.widget.Toast.makeText(this, "Permite instalar aplicaciones desde Mi Jornal Control y vuelve para pulsar Instalar.", android.widget.Toast.LENGTH_LONG).show()
-                return
-            }
-            val contentUri = FileProvider.getUriForFile(this, "$packageName.fileprovider", apk)
-            val install = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(contentUri, "application/vnd.android.package-archive")
-                clipData = android.content.ClipData.newUri(contentResolver, "Actualización de Mi Jornal Control", contentUri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            startActivity(install)
-        } catch (e: Exception) {
-            sendUpdateError("Android no pudo abrir el instalador: " + (e.localizedMessage ?: "error desconocido") + ". El APK descargado se conserva; puedes volver a intentarlo.")
-        }
     }
 
     private fun sendGoogleResult(success: Boolean, message: String, name: String = "", email: String = "") {
@@ -335,9 +176,6 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        cancelUpdateDownload = true
-        updateConnection?.disconnect()
-        downloadExecutor.shutdownNow()
         if (::webView.isInitialized) webView.destroy()
         super.onDestroy()
     }
