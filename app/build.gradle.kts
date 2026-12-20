@@ -23,20 +23,19 @@ android {
 
     signingConfigs {
         create("release") {
-            if (!signingKeystore.exists() ||
-                signingStorePassword.isNullOrBlank() ||
-                signingKeyAlias.isNullOrBlank() ||
-                signingKeyPassword.isNullOrBlank()
+            // La firma se configura cuando están presentes la llave permanente y sus secretos.
+            // La compilación de validación (debug) de los PR no necesita esos secretos.
+            if (signingKeystore.exists() &&
+                !signingStorePassword.isNullOrBlank() &&
+                !signingKeyAlias.isNullOrBlank() &&
+                !signingKeyPassword.isNullOrBlank()
             ) {
-                throw GradleException(
-                    "Falta la clave permanente o alguno de los secretos de firma de GitHub."
-                )
+                storeFile = signingKeystore
+                storeType = "PKCS12"
+                storePassword = signingStorePassword
+                keyAlias = signingKeyAlias
+                keyPassword = signingKeyPassword
             }
-            storeFile = signingKeystore
-            storeType = "PKCS12"
-            storePassword = signingStorePassword
-            keyAlias = signingKeyAlias
-            keyPassword = signingKeyPassword
         }
     }
 
@@ -58,5 +57,4 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.android.gms:play-services-auth:21.3.0")
-    implementation("androidx.core:core-ktx:1.13.1")
 }
