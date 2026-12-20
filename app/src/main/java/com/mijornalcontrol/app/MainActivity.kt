@@ -35,6 +35,7 @@ class MainActivity : Activity() {
     @Volatile private var cancelUpdateDownload = false
     @Volatile private var updateConnection: HttpURLConnection? = null
     private var downloadedApk: File? = null
+    private fun updateApkFile(): File = File(File(filesDir, "updates"), "Mi-Jornal-Control-update.apk")
     private val mainHandler = Handler(Looper.getMainLooper())
 
     inner class AndroidBridge {
@@ -177,8 +178,7 @@ class MainActivity : Activity() {
                 }
                 if (connection.responseCode !in 200..299) throw IllegalStateException("El servidor no pudo entregar la actualización.")
                 val total = connection.contentLengthLong
-                val folder = File(cacheDir, "updates").apply { mkdirs() }
-                val output = File(folder, "Mi-Jornal-Control-update.apk")
+                val output = updateApkFile().apply { parentFile?.mkdirs() }
                 connection.inputStream.use { input ->
                     FileOutputStream(output).use { out ->
                         val buffer = ByteArray(64 * 1024)
@@ -235,12 +235,20 @@ class MainActivity : Activity() {
     }
 
     private fun installDownloadedApk() {
-        val apk = downloadedApk
-        if (apk == null || !apk.exists()) {
-            sendUpdateError("No se encontró el archivo descargado. Vuelve a descargarlo.")
+        // Recupera el APK guardado aunque Android haya recreado la Activity.
+        val apk = downloadedApk?.takeIf { it.isFile && it.length() > 100_000L }
+            ?: updateApkFile().takeIf { it.isFile && it.length() > 100_000L }
+        if (apk == null) {
+            sendUpdateError("No se encontró el APK descargado. Vuelve a descargar la actualización.")
             return
         }
+        downloadedApk = apk
         try {
+            val archiveInfo = packageManager.getPackageArchiveInfo(apk.absolutePath, 0)
+            if (archiveInfo?.packageName != packageName) {
+                sendUpdateError("El archivo descargado no es una actualización válida de Mi Jornal Control. Vuelve a descargarlo.")
+                return
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
                 val settings = Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                     Uri.parse("package:$packageName"))
@@ -251,11 +259,12 @@ class MainActivity : Activity() {
             val contentUri = FileProvider.getUriForFile(this, "$packageName.fileprovider", apk)
             val install = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(contentUri, "application/vnd.android.package-archive")
+                clipData = android.content.ClipData.newUri(contentResolver, "Actualización de Mi Jornal Control", contentUri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             startActivity(install)
         } catch (e: Exception) {
-            android.widget.Toast.makeText(this, e.localizedMessage ?: "No se pudo abrir el instalador de Android.", android.widget.Toast.LENGTH_LONG).show()
+            sendUpdateError("Android no pudo abrir el instalador: " + (e.localizedMessage ?: "error desconocido") + ". El APK descargado se conserva; puedes volver a intentarlo.")
         }
     }
 
