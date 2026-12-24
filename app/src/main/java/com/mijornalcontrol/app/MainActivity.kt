@@ -20,6 +20,7 @@ class MainActivity : Activity() {
     private lateinit var auth: FirebaseAuth
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pendingBackup: String? = null
+    private var pendingPdf: String? = null
     private val googleRequestCode = 9001
     private val webClientId = "92993852030-8kpo0inqjei3cahj95dphgifojt9114a.apps.googleusercontent.com"
 
@@ -88,6 +89,19 @@ class MainActivity : Activity() {
                     putExtra(Intent.EXTRA_TITLE, filename)
                 }
                 startActivityForResult(intent, 1002)
+            }
+        }
+
+        @JavascriptInterface
+        fun savePdf(filename: String, content: String) {
+            runOnUiThread {
+                pendingPdf = content
+                val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "application/pdf"
+                    putExtra(Intent.EXTRA_TITLE, filename)
+                }
+                startActivityForResult(intent, 1003)
             }
         }
     }
@@ -169,7 +183,85 @@ class MainActivity : Activity() {
                     android.widget.Toast.makeText(this, "No se pudo guardar el respaldo", android.widget.Toast.LENGTH_LONG).show()
                 }
             }
+        } else if (requestCode == 1003) {
+            val uri = if (resultCode == RESULT_OK) data?.data else null
+            val content = pendingPdf
+            pendingPdf = null
+            if (uri != null && content != null) {
+                try {
+                    writeDetailedPdf(uri, content)
+                    android.widget.Toast.makeText(this, "Resumen PDF guardado correctamente", android.widget.Toast.LENGTH_LONG).show()
+                } catch (_: Exception) {
+                    android.widget.Toast.makeText(this, "No se pudo generar el PDF", android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
         }
+    }
+
+
+    private fun writeDetailedPdf(uri: Uri, json: String) {
+        val data = org.json.JSONObject(json)
+        val rows = data.optJSONArray("rows") ?: org.json.JSONArray()
+        val document = android.graphics.pdf.PdfDocument()
+        val pageWidth = 595
+        val pageHeight = 842
+        val margin = 42f
+        val titlePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.rgb(16, 43, 80); textSize = 20f; typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD) }
+        val headingPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.rgb(31, 54, 75); textSize = 12f; typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD) }
+        val textPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.rgb(42, 56, 72); textSize = 10f }
+        val mutedPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.rgb(100, 116, 139); textSize = 9f }
+        val linePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.rgb(220, 229, 238); strokeWidth = 1f }
+        var page: android.graphics.pdf.PdfDocument.Page? = null
+        var canvas: android.graphics.Canvas? = null
+        var y = 0f
+        fun newPage(pageNumber: Int) {
+            page?.let { document.finishPage(it) }
+            val info = android.graphics.pdf.PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create()
+            page = document.startPage(info)
+            canvas = page!!.canvas
+            y = 48f
+            if (pageNumber == 1) {
+                canvas!!.drawText("Mi Jornal Control", margin, y, titlePaint); y += 25f
+                canvas!!.drawText("Resumen total detallado", margin, y, headingPaint); y += 18f
+                canvas!!.drawText("Generado: " + data.optString("generatedAt"), margin, y, mutedPaint); y += 16f
+                val profile = data.optString("profile")
+                if (profile.isNotBlank()) { canvas!!.drawText("Trabajador: " + profile.take(75), margin, y, textPaint); y += 16f }
+                canvas!!.drawText("Días trabajados: " + data.optInt("workedDays") + "    Días no trabajados: " + data.optInt("notWorkedDays"), margin, y, textPaint); y += 15f
+                canvas!!.drawText("Horas: " + String.format(java.util.Locale.getDefault(), "%.2f", data.optDouble("hours")) + "    Ganancia: " + data.optDouble("earned") + " " + data.optString("currency"), margin, y, textPaint); y += 15f
+                canvas!!.drawText("Total recibido: " + data.optDouble("received") + " " + data.optString("currency"), margin, y, textPaint); y += 18f
+                canvas!!.drawLine(margin, y, pageWidth - margin, y, linePaint); y += 16f
+            } else {
+                canvas!!.drawText("Mi Jornal Control - Resumen detallado (continuación)", margin, y, headingPaint); y += 22f
+            }
+        }
+        var pageNumber = 1
+        newPage(pageNumber)
+        for (i in 0 until rows.length()) {
+            val item = rows.optJSONObject(i) ?: continue
+            if (y > pageHeight - 78f) { pageNumber++; newPage(pageNumber) }
+            val status = item.optString("status")
+            val date = item.optString("date")
+            val weekday = item.optString("weekday")
+            val capitalDay = if (weekday.isNotEmpty()) weekday.substring(0, 1).uppercase() + weekday.substring(1) else weekday
+            canvas!!.drawText("$date  $capitalDay  -  $status", margin, y, headingPaint); y += 14f
+            if (status == "Trabajado") {
+                val type = item.optString("type", "Jornada")
+                val start = item.optString("start", "—")
+                val end = item.optString("end", "—")
+                val hours = String.format(java.util.Locale.getDefault(), "%.2f", item.optDouble("hours"))
+                val amount = item.optDouble("amount")
+                val breakMinutes = item.optInt("breakMin")
+                canvas!!.drawText("$type | $start - $end | Descanso: $breakMinutes min | $hours h | $amount " + data.optString("currency"), margin + 8f, y, textPaint); y += 13f
+                val note = item.optString("note")
+                if (note.isNotBlank()) { canvas!!.drawText("Nota: " + note.take(90), margin + 8f, y, mutedPaint); y += 12f }
+            } else {
+                canvas!!.drawText("Sin jornada registrada en este día laborable.", margin + 8f, y, mutedPaint); y += 13f
+            }
+            canvas!!.drawLine(margin, y, pageWidth - margin, y, linePaint); y += 10f
+        }
+        page?.let { document.finishPage(it) }
+        contentResolver.openOutputStream(uri)?.use { output -> document.writeTo(output) }
+        document.close()
     }
 
     override fun onDestroy() {
