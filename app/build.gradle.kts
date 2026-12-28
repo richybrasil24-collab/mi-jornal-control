@@ -15,7 +15,7 @@ android {
 
     defaultConfig {
         applicationId = "com.mijornalcontrol.app"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 36
         versionCode = 31
         versionName = "1.30"
