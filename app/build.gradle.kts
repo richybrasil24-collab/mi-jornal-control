@@ -11,12 +11,12 @@ val signingKeystore = file("release-key.jks")
 
 android {
     namespace = "com.mijornalcontrol.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.mijornalcontrol.app"
         minSdk = 23
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 31
         versionName = "1.30"
     }
