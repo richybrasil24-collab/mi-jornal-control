@@ -1,11 +1,11 @@
-name: Android APK
+name: Android Release (APK + AAB)
 
 permissions:
   contents: write
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, play-store-api36-aab ]
   workflow_dispatch:
 
 jobs:
@@ -33,10 +33,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Accept Android licenses and install API 36
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
+
       - name: Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.11.1'
 
       - name: Check signing secrets and restore permanent keystore
         env:
@@ -57,30 +64,38 @@ jobs:
           keytool -list -keystore app/release-key.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
           echo "Clave permanente encontrada y alias validado."
 
-      - name: Build signed release APK
+      - name: Build signed release APK and AAB
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: gradle --no-daemon assembleRelease
+        run: gradle --no-daemon assembleRelease bundleRelease
 
-      - name: Verify APK signature
+      - name: Verify APK and AAB signatures
         run: |
+          set -euo pipefail
           APK="app/build/outputs/apk/release/app-release.apk"
+          AAB="app/build/outputs/bundle/release/app-release.aab"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          test -s "$AAB"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+          jarsigner -verify -verbose -certs "$AAB" >/tmp/aab-signature-verification.txt
+          echo "Firma del APK y del Android App Bundle verificada."
 
       - name: Give APK its public download name
         run: mv app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/Mi-Jornal-Control.apk
 
-      - name: Upload signed APK
+      - name: Upload signed APK and AAB
         uses: actions/upload-artifact@v4
         with:
           name: mi-jornal-control-release-firmado
-          path: app/build/outputs/apk/release/Mi-Jornal-Control.apk
+          path: |
+            app/build/outputs/apk/release/Mi-Jornal-Control.apk
+            app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
 
       - name: Publish APK for in-app update checker
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.30-build-${{ github.run_number }}
