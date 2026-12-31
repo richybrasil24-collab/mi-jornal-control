@@ -14,6 +14,14 @@ import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
+import java.security.KeyStore
+import java.security.MessageDigest
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
@@ -25,6 +33,31 @@ class MainActivity : Activity() {
     private val webClientId = "92993852030-8kpo0inqjei3cahj95dphgifojt9114a.apps.googleusercontent.com"
 
     inner class AndroidBridge {
+        @JavascriptInterface
+        fun hasSecurityPin(): String = if (securityPinExists()) "true" else "false"
+
+        @JavascriptInterface
+        fun configureSecurityPin(newPin: String, currentPin: String): String {
+            if (!newPin.matches(Regex("\\d{6}"))) return "INVALID"
+            if (securityPinExists()) {
+                val verified = verifyPinInternal(currentPin)
+                if (verified != "OK") return verified
+            }
+            return try {
+                val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+                cipher.init(Cipher.ENCRYPT_MODE, getOrCreatePinKey())
+                val encrypted = cipher.doFinal(newPin.toByteArray(Charsets.UTF_8))
+                pinPreferences().edit()
+                    .putString("iv", Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
+                    .putString("ciphertext", Base64.encodeToString(encrypted, Base64.NO_WRAP))
+                    .putInt("attempts", 0).putLong("locked_until", 0L).apply()
+                "OK"
+            } catch (_: Exception) { "ERROR" }
+        }
+
+        @JavascriptInterface
+        fun verifySecurityPin(pin: String): String = verifyPinInternal(pin)
+
         @JavascriptInterface
         fun getAppVersion(): String {
             return try { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.26" } catch (_: Exception) { "1.26" }
@@ -104,6 +137,60 @@ class MainActivity : Activity() {
                 startActivityForResult(intent, 1003)
             }
         }
+    }
+
+    private fun pinPreferences() = getSharedPreferences("mjc_security_pin", MODE_PRIVATE)
+
+    private fun securityPinExists(): Boolean =
+        !pinPreferences().getString("ciphertext", null).isNullOrBlank() &&
+        !pinPreferences().getString("iv", null).isNullOrBlank()
+
+    private fun getOrCreatePinKey(): SecretKey {
+        val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val alias = "MiJornalControl.SecurityPin.AES"
+        (store.getKey(alias, null) as? SecretKey)?.let { return it }
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+        generator.init(
+            KeyGenParameterSpec.Builder(
+                alias,
+                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+            ).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setRandomizedEncryptionRequired(true)
+                .build()
+        )
+        return generator.generateKey()
+    }
+
+    @Synchronized
+    private fun verifyPinInternal(pin: String): String {
+        if (!pin.matches(Regex("\\d{6}"))) return "INVALID"
+        val prefs = pinPreferences()
+        val now = System.currentTimeMillis()
+        val lockedUntil = prefs.getLong("locked_until", 0L)
+        if (now < lockedUntil) return "LOCKED"
+        val encryptedText = prefs.getString("ciphertext", null) ?: return "NO_PIN"
+        val ivText = prefs.getString("iv", null) ?: return "NO_PIN"
+        return try {
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(
+                Cipher.DECRYPT_MODE,
+                getOrCreatePinKey(),
+                javax.crypto.spec.GCMParameterSpec(128, Base64.decode(ivText, Base64.NO_WRAP))
+            )
+            val storedPin = cipher.doFinal(Base64.decode(encryptedText, Base64.NO_WRAP))
+            val matches = MessageDigest.isEqual(storedPin, pin.toByteArray(Charsets.UTF_8))
+            if (matches) {
+                prefs.edit().putInt("attempts", 0).putLong("locked_until", 0L).apply()
+                "OK"
+            } else {
+                val attempts = prefs.getInt("attempts", 0) + 1
+                val editor = prefs.edit().putInt("attempts", attempts)
+                if (attempts >= 5) editor.putInt("attempts", 0).putLong("locked_until", now + 5 * 60 * 1000L)
+                editor.apply()
+                if (attempts >= 5) "LOCKED" else "WRONG_PIN"
+            }
+        } catch (_: Exception) { "ERROR" }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
