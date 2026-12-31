@@ -555,9 +555,87 @@ Object.assign(MJC_UI.pt,{
 Object.assign(MJC_UI.en,{
 'Fecha':'Date','Tipo':'Type','Horario':'Schedule','Horas':'Hours','Acciones':'Actions','Período actual':'Current period','Desde el primer registro':'Since the first record','Editar':'Edit','Eliminar':'Delete','Cancelar':'Cancel','Guardar':'Save','Cerrar':'Close','Confirmar':'Confirm','Detalle':'Details','Descripción':'Description','Sin descripción':'No description','Pago de sueldo':'Salary payment','Adelanto de sueldo':'Salary advance','Valor de tu diaria:':'Your daily rate:','Indica entrada y salida para calcular el valor por hora.':'Enter start and end times to calculate the hourly rate.','No se pudo guardar el diseño.':'Could not save the theme.','Diseño aplicado:':'Theme applied:','PIN actual':'Current PIN','Crear PIN de seguridad':'Create security PIN','Cambiar PIN de seguridad':'Change security PIN','6 dígitos':'6 digits','Conectando...':'Connecting...','Sesión iniciada':'Signed in','No se pudo cerrar la sesión.':'Could not sign out.','Buenos días':'Good morning','Buenas tardes':'Good afternoon','Buenas noches':'Good evening','Período actual':'Current period','Trabajado':'Worked','No trabajado':'Not worked','Jornada':'Workday','Días':'Days','Día':'Day','Mes':'Month','Año':'Year','Lunes':'Monday','Martes':'Tuesday','Miércoles':'Wednesday','Jueves':'Thursday','Viernes':'Friday','Sábado':'Saturday','Domingo':'Sunday'
 });
+
+/* Traducciones de validaciones, confirmaciones y mensajes de acciones. */
+Object.assign(MJC_UI.pt,{
+'El pago ingresado supera el saldo pendiente de ':'O pagamento informado excede o saldo pendente de ',
+'. Verifica la cantidad antes de guardarla.':'. Confira o valor antes de salvar.',
+'¿Eliminar esta jornada?':'Excluir esta jornada?','¿Eliminar este pago?':'Excluir este pagamento?',
+'Permite las ventanas emergentes para imprimir el resumen en PDF.':'Permita janelas pop-up para imprimir o resumo em PDF.',
+'Selecciona al menos un día habitual de trabajo.':'Selecione pelo menos um dia habitual de trabalho.',
+'Para activar el cálculo de días no trabajados, completa tu salario o diaria y tu horario de entrada y salida.':'Para ativar o cálculo dos dias não trabalhados, informe seu salário ou valor da diária e os horários de entrada e saída.',
+'¿Reemplazar los datos actuales con esta copia?':'Substituir os dados atuais por esta cópia?',
+'El archivo no es un respaldo válido de Mi Jornal Control.':'O arquivo não é um backup válido do Mi Jornal Control.',
+'El PIN debe contener exactamente 6 dígitos.':'O PIN deve conter exatamente 6 dígitos.',
+'Los PIN no coinciden.':'Os PINs não coincidem.',
+'Esta función requiere la versión Android actualizada.':'Esta função requer a versão atualizada do Android.',
+'PIN de seguridad guardado correctamente en este dispositivo.':'PIN de segurança salvo corretamente neste dispositivo.',
+'El PIN actual no es correcto.':'O PIN atual está incorreto.',
+'Demasiados intentos. Espera unos minutos antes de volver a intentarlo.':'Muitas tentativas. Aguarde alguns minutos antes de tentar novamente.',
+'No se pudo guardar el PIN. Inténtalo nuevamente.':'Não foi possível salvar o PIN. Tente novamente.',
+'La protección con PIN requiere la versión Android actualizada.':'A proteção por PIN requer a versão atualizada do Android.',
+'Introduce los 6 dígitos del PIN.':'Digite os 6 dígitos do PIN.',
+'PIN incorrecto. No se realizó ningún cambio.':'PIN incorreto. Nenhuma alteração foi feita.',
+'¿Seguro que deseas borrar todas tus jornadas, pagos y configuración? Esta acción no se puede deshacer.':'Tem certeza de que deseja apagar todas as suas jornadas, pagamentos e configurações? Esta ação não pode ser desfeita.',
+'Vas a abrir la página para solicitar la eliminación de tu cuenta Google/Firebase. Tus jornadas, pagos e historial laboral guardados en este teléfono permanecerán intactos. ¿Deseas continuar?':'Você abrirá a página para solicitar a exclusão da sua conta Google/Firebase. Suas jornadas, pagamentos e histórico de trabalho salvos neste telefone permanecerão intactos. Deseja continuar?',
+'El acceso con Google estará disponible desde la aplicación Android actualizada.':'O acesso com Google estará disponível na versão atualizada do aplicativo Android.',
+'Actualiza la aplicación para usar el cierre de sesión.':'Atualize o aplicativo para usar a opção de sair.',
+'Escribe tu nombre.':'Digite seu nome.',
+'Selecciona una imagen válida.':'Selecione uma imagem válida.',
+'La foto debe pesar menos de 1,5 MB.':'A foto deve ter menos de 1,5 MB.',
+'Completa país, idioma y moneda para continuar.':'Preencha país, idioma e moeda para continuar.',
+'Error':'Erro','Porcentaje':'Porcentagem','Sin configurar':'Não configurado',
+'No se pudo iniciar sesión con Google.':'Não foi possível entrar com o Google.',
+'No se pudo cerrar la sesión.':'Não foi possível sair da conta.',
+'¿Deseas cerrar tu sesión de Google? Tus jornadas, pagos, historial y datos guardados permanecerán en este teléfono.':'Deseja sair da sua conta Google? Suas jornadas, pagamentos, histórico e dados salvos permanecerão neste telefone.'
+});
+Object.assign(MJC_UI.en,{
+'El pago ingresado supera el saldo pendiente de ':'The payment entered exceeds the outstanding balance of ',
+'. Verifica la cantidad antes de guardarla.':'. Check the amount before saving.',
+'¿Eliminar esta jornada?':'Delete this workday?','¿Eliminar este pago?':'Delete this payment?',
+'Permite las ventanas emergentes para imprimir el resumen en PDF.':'Allow pop-ups to print the PDF summary.',
+'Selecciona al menos un día habitual de trabajo.':'Select at least one regular workday.',
+'Para activar el cálculo de días no trabajados, completa tu salario o diaria y tu horario de entrada y salida.':'To calculate days not worked, enter your salary or daily rate and your start and end times.',
+'¿Reemplazar los datos actuales con esta copia?':'Replace the current data with this backup?',
+'El archivo no es un respaldo válido de Mi Jornal Control.':'This is not a valid Mi Jornal Control backup file.',
+'El PIN debe contener exactamente 6 dígitos.':'The PIN must contain exactly 6 digits.',
+'Los PIN no coinciden.':'The PINs do not match.',
+'Esta función requiere la versión Android actualizada.':'This feature requires the updated Android app.',
+'PIN de seguridad guardado correctamente en este dispositivo.':'Security PIN saved successfully on this device.',
+'El PIN actual no es correcto.':'The current PIN is incorrect.',
+'Demasiados intentos. Espera unos minutos antes de volver a intentarlo.':'Too many attempts. Wait a few minutes before trying again.',
+'No se pudo guardar el PIN. Inténtalo nuevamente.':'Could not save the PIN. Please try again.',
+'La protección con PIN requiere la versión Android actualizada.':'PIN protection requires the updated Android app.',
+'Introduce los 6 dígitos del PIN.':'Enter the 6-digit PIN.',
+'PIN incorrecto. No se realizó ningún cambio.':'Incorrect PIN. No changes were made.',
+'¿Seguro que deseas borrar todas tus jornadas, pagos y configuración? Esta acción no se puede deshacer.':'Are you sure you want to delete all your workdays, payments, and settings? This action cannot be undone.',
+'Vas a abrir la página para solicitar la eliminación de tu cuenta Google/Firebase. Tus jornadas, pagos e historial laboral guardados en este teléfono permanecerán intactos. ¿Deseas continuar?':'You are about to open the page to request deletion of your Google/Firebase account. Your workdays, payments, and work history saved on this phone will remain untouched. Continue?',
+'El acceso con Google estará disponible desde la aplicación Android actualizada.':'Google sign-in will be available in the updated Android app.',
+'Actualiza la aplicación para usar el cierre de sesión.':'Update the app to use sign out.',
+'Escribe tu nombre.':'Enter your name.',
+'Selecciona una imagen válida.':'Select a valid image.',
+'La foto debe pesar menos de 1,5 MB.':'The photo must be smaller than 1.5 MB.',
+'Completa país, idioma y moneda para continuar.':'Complete the country, language, and currency fields to continue.',
+'Error':'Error','Porcentaje':'Percentage','No se pudo iniciar sesión con Google.':'Could not sign in with Google.'
+});
+
 function appLocale(){return db.settings.language==='pt'?'pt-BR':db.settings.language==='en'?'en-US':'es-'+({BR:'BR',VE:'VE',MX:'MX',CO:'CO',AR:'AR',CL:'CL',PE:'PE',ES:'ES',US:'US'}[db.settings.country]||'ES')}
-function translateApp(){const lang=db.settings.language||'es',map=MJC_UI[lang]||{};const base={dashboard:'Inicio',shifts:'Jornadas',calendar:'Calendario',payments:'Pagos',reports:'Informes',settings:'Configuración'};Object.keys(names).forEach(id=>names[id]=map[base[id]]||base[id]);document.querySelectorAll('#nav [data-page]').forEach(b=>{const id=b.dataset.page;if(id)b.textContent=(icons[id]||'')+'  '+names[id]});document.querySelectorAll('#mob [data-page]').forEach(b=>{const id=b.dataset.page,ic=b.querySelector('span');if(id){if(ic)ic.textContent=icons[id]||'';b.lastChild&&b.lastChild.nodeType===3?b.lastChild.nodeValue=names[id]:b.appendChild(document.createTextNode(names[id]))}});const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||['SCRIPT','STYLE','OPTION'].includes(p.tagName))continue;if(n.__mjcOriginal===undefined)n.__mjcOriginal=n.nodeValue;const original=n.__mjcOriginal.trim();if(map[original])n.nodeValue=n.__mjcOriginal.replace(original,map[original])}document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(e=>{if(!e.dataset.mjcPlaceholder)e.dataset.mjcPlaceholder=e.placeholder;if(map[e.dataset.mjcPlaceholder])e.placeholder=map[e.dataset.mjcPlaceholder]});document.querySelectorAll('option').forEach(e=>{if(!e.dataset.mjcOriginal)e.dataset.mjcOriginal=e.textContent;const k=e.dataset.mjcOriginal.trim();if(map[k])e.textContent=map[k]});document.querySelectorAll('[title],[aria-label]').forEach(e=>['title','aria-label'].forEach(a=>{if(!e.dataset['mjc'+a.replace('-','')])e.dataset['mjc'+a.replace('-','')]=e.getAttribute(a);const k=e.dataset['mjc'+a.replace('-','')];if(map[k])e.setAttribute(a,map[k])}));const active=document.querySelector('.page.active');if(active&&$('title'))$('title').textContent=names[active.id]||'Mi Jornal Control'}
-if(!window.__mjcLanguageObserver){window.__mjcLanguageObserver=new MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes||[]).some(n=>n.nodeType===1)))translateApp()});window.__mjcLanguageObserver.observe(document.body,{childList:true,subtree:true})}
+function translateApp(){
+ const lang=db.settings.language||'es',map=MJC_UI[lang]||{};
+ document.documentElement.lang=lang==='pt'?'pt-BR':lang==='en'?'en':'es';
+ const base={dashboard:'Inicio',shifts:'Jornadas',calendar:'Calendario',payments:'Pagos',reports:'Informes',settings:'Configuración'};
+ Object.keys(names).forEach(id=>names[id]=map[base[id]]||base[id]);
+ document.querySelectorAll('#nav [data-page]').forEach(b=>{const id=b.dataset.page;if(id)b.textContent=(icons[id]||'')+'  '+names[id]});
+ document.querySelectorAll('#mob [data-page]').forEach(b=>{const id=b.dataset.page,ic=b.querySelector('span');if(id){if(ic)ic.textContent=icons[id]||'';b.lastChild&&b.lastChild.nodeType===3?b.lastChild.nodeValue=names[id]:b.appendChild(document.createTextNode(names[id]))}});
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){const p=n.parentElement;if(!p||['SCRIPT','STYLE','OPTION'].includes(p.tagName))continue;if(n.__mjcOriginal===undefined)n.__mjcOriginal=n.nodeValue;const original=n.__mjcOriginal.trim();if(map[original])n.nodeValue=n.__mjcOriginal.replace(original,map[original])}
+ document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(e=>{if(e.dataset.mjcPlaceholder===undefined)e.dataset.mjcPlaceholder=e.placeholder;const k=e.dataset.mjcPlaceholder;if(map[k])e.placeholder=map[k]});
+ document.querySelectorAll('option').forEach(e=>{if(e.dataset.mjcOriginal===undefined)e.dataset.mjcOriginal=e.textContent;const k=e.dataset.mjcOriginal.trim();if(map[k])e.textContent=map[k]});
+ document.querySelectorAll('input[type="button"],input[type="submit"]').forEach(e=>{if(e.dataset.mjcValue===undefined)e.dataset.mjcValue=e.value;const k=e.dataset.mjcValue;if(map[k])e.value=map[k]});
+ document.querySelectorAll('[title],[aria-label]').forEach(e=>['title','aria-label'].forEach(a=>{const key='mjc'+a.replace('-','');if(e.dataset[key]===undefined)e.dataset[key]=e.getAttribute(a)||'';const k=e.dataset[key];if(map[k])e.setAttribute(a,map[k])}));
+ const active=document.querySelector('.page.active');if(active&&$('title'))$('title').textContent=names[active.id]||'Mi Jornal Control';
+}
+if(!window.__mjcLanguageObserver){let mjcTranslationQueued=false;window.__mjcLanguageObserver=new MutationObserver(records=>{const changed=records.some(r=>r.type==='childList'&&r.addedNodes&&r.addedNodes.length);if(changed&&!mjcTranslationQueued){mjcTranslationQueued=true;queueMicrotask(()=>{mjcTranslationQueued=false;translateApp()})}});window.__mjcLanguageObserver.observe(document.body,{childList:true,subtree:true})}
 const KEY='miJornalControlData',fresh=()=>({settings:{rateHour:'',rateDay:'',currency:'BRL',country:'',goalHours:'',theme:'blue',language:'es',workSchedule:{salaryAmount:'',salaryPeriod:'monthly',dailyValue:'',payDay1:'10',payDay2:'25',start:'',end:'',breakStart:'',breakEnd:'',breakMin:'',payDate:'',workdays:[1,2,3,4,5],configured:false}},shifts:[],payments:[],closures:[],lastCloseDate:'',carryForward:0});
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){db=fresh()}db.settings=db.settings||{};let legacySchedule=db.settings.workSchedule||{};db.settings.workSchedule=Object.assign({salaryAmount:'',salaryPeriod:'monthly',dailyValue:'',payDay1:'10',payDay2:'25',start:'',end:'',breakStart:'',breakEnd:'',breakMin:'',payDate:'',workdays:[1,2,3,4,5],configured:false},legacySchedule);if(!Object.prototype.hasOwnProperty.call(legacySchedule,'configured'))db.settings.workSchedule.configured=!!(legacySchedule.start&&legacySchedule.end&&(Number(legacySchedule.dailyValue)>0||Number(legacySchedule.salaryAmount)>0));db.shifts=Array.isArray(db.shifts)?db.shifts:[];db.payments=Array.isArray(db.payments)?db.payments:[];db.closures=Array.isArray(db.closures)?db.closures:[];db.lastCloseDate=db.lastCloseDate||'';db.carryForward=Number(db.carryForward)||0;let cal=new Date();
 const $=id=>document.getElementById(id),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},num=v=>Number(String(v||'').replace(',','.'))||0,fmt=n=>(+n||0).toLocaleString((db.settings.language==='en'?'en-US':db.settings.language==='pt'?'pt-BR':'es-'+({BR:'BR',VE:'VE',MX:'MX',CO:'CO',AR:'AR',CL:'CL',PE:'PE',ES:'ES',US:'US'}[db.settings.country]||'ES')),{minimumFractionDigits:2,maximumFractionDigits:2}),money=n=>new Intl.NumberFormat((db.settings.language==='en'?'en-US':db.settings.language==='pt'?'pt-BR':'es-'+({BR:'BR',VE:'VE',MX:'MX',CO:'CO',AR:'AR',CL:'CL',PE:'PE',ES:'ES',US:'US'}[db.settings.country]||'ES')),{style:'currency',currency:db.settings.currency||'BRL'}).format(+n||0),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
